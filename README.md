@@ -5,6 +5,10 @@
 AI agents that run a business and a community fund on NEAR, where the money only moves by rules
 a contract enforces. Talk the agent into anything; the contract still decides.
 
+🏆 **3rd place, AI Agents track** at NEAR HACKATHON: Build Beyond Boundaries
+([winners announcement](https://x.com/ilblackdragon/status/2128944680113144094),
+[slide](.github/assets/winners-ai-agents.png)).
+
 Built at NEAR HACKATHON for **Autonomous Business**, **Social Money**, **Agent Economy** and
 **AI Security & Defense**. A spending cap alone doesn't make an agent safe to run a business, so
 here the capped agents run a shop that sells to the public and a fund owned by a DAO; the

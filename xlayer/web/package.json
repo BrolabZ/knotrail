@@ -1,0 +1,19 @@
+{
+  "name": "knotrail-xlayer-console",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "dev:testnet": "vite --host 127.0.0.1 --mode testnet --port 4173 --strictPort",
+    "build": "vite build",
+    "build:testnet": "vite build --mode testnet",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  }
+}

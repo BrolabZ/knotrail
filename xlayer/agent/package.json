@@ -1,0 +1,11 @@
+{
+  "name": "knotrail-xlayer-agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "viem": "^2.58.10"
+  }
+}

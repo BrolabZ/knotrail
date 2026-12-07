@@ -1,0 +1,28 @@
+{
+  "chainId": 196,
+  "rpc": "https://rpc.xlayer.tech",
+  "officialTapeOut": true,
+  "factory": "0x1f09DAeFA827f02CBb40967cc91b259763760761",
+  "processor": "0xc29d42b1fc443491ab4f8c7006c8552ac767b2a8",
+  "transistors": "0x73738bD1936e2f5B4763B3Bca53A0944e1716952",
+  "circuitId": 5,
+  "netlistKeccak": "0xda7e08186c1773fa7d74af98165e36542f0c259b13758430db1583f4f3647a63",
+  "vault": "0x5E920366b900d268523ff493Bc978d7Bc309081d",
+  "owner": "0x42e0745bA867676a8B036770871E9eE6713495EB",
+  "agent": "0x1dD22B4C0f3a6D1c96aFaf752969B23Da90c31Aa",
+  "initialPayee": "0x42e0745bA867676a8B036770871E9eE6713495EB",
+  "initialTier": 2,
+  "trustedCapWei": "1000000000000000",
+  "reviewedCapWei": "500000000000000",
+  "rollingLimitWei": "2000000000000000",
+  "txs": {
+    "bemSwap": "0x8dedc0efff7b7403fb804d0529376e725103e027a7b4b78cfd8001a7c34e8637",
+    "bemApprove": "0xbee0a12a7f6af7503fb58b5f27e1bfdad1d6fbf64c1c94b8b1849f45e952761c",
+    "mintSevenNand": "0xf0ac2f928ba0d6601696496ba984193bdebe1ed91bd59472fe81f1c96738bf25",
+    "tapeout": "0x9bd48d70ad98f98c2904c588c7c637a89e7c1a71e60ebe2fa9218eb73c553de8",
+    "vaultDeploy": "0x7bf80e9ff844027f76ba5186368a6b00d947d577e80d029456b8f9e7a79043ad",
+    "vaultFund": "0x2066171a4028411ba3bfbdb8597a427836829ca12d18ad73d4f4351f253f0f11",
+    "agentGas": "0xe1b5912b358b3c431f1bd816c2a08640c1eeebaf79b6feb45d4cdd2da6d262d3",
+    "agentPaid": "0x2f788f6cb1029dcb361d34319458394a385e34cc36e8cdbfd244b2ad658afd1c"
+  }
+}

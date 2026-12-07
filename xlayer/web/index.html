@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f6f7fb" />
   <title>Knotrail Circuit | X Layer × TapeOut</title>
   <meta name="description" content="Knotrail: a policy vault on X Layer mainnet with a TapeOut circuit, plus a shop and bounty board on X Layer testnet." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -21,6 +22,7 @@
       <a href="#top">Home</a>
       <a href="#how-it-works">How it works</a>
       <a href="#console">Vault</a>
+      <a href="#try-vault">Try live payment</a>
       <a href="#shop">The shop</a>
       <a href="#ledger">Its ledger</a>
       <a href="#bounties">Bounties</a>
@@ -70,13 +72,13 @@
         <div class="story-economy"><strong>Every delivered sale</strong><span>70% operator</span><span>20% community bounties</span><span>10% retained for refunds</span></div>
       </section>
 
-      <section class="section-head" id="status-guide"><div><div class="eyebrow">WHAT IS LIVE</div><h2>Know what you are testing.</h2><p id="status-intro">The policy vault is on X Layer mainnet with the official TapeOut processor (circuit #5). The shop, bounties and DAO are on X Layer testnet. The agent runs locally, so agent-signed actions are unavailable on this hosted site.</p></div></section>
+      <section class="section-head" id="status-guide"><div><div class="eyebrow">WHAT IS LIVE</div><h2>Know what you are testing.</h2><p id="status-intro">The policy vault is on X Layer mainnet with the official TapeOut processor (circuit #5). The hosted payment challenge uses a limited agent key. The shop, bounties and DAO are on X Layer testnet; their agent service runs locally.</p></div></section>
       <div class="status-guide">
         <div><b id="status-vault-title">Mainnet vault</b><p id="status-vault-copy">The vault checks every payment with the official TapeOut processor, circuit #5. Read its live caps and preview decisions here.</p></div>
         <div><b id="status-agent-title">Testnet flows</b><p id="status-agent-copy">Shop escrow, bounty claims, DAO actions and public ledgers remain on X Layer testnet.</p></div>
         <div><b id="status-limits-title">Local agent</b><p id="status-limits-copy">Quotes, delivery, refunds, bounty review and Range need the local agent service. On-chain reads and wallet actions remain available.</p></div>
       </div>
-      <div class="try-guide"><div><strong>Want to look around?</strong><p id="try-look-copy">Open the <a href="#ledger">ledger</a> and <a href="#proof">public receipts</a> without connecting a wallet.</p></div><div><strong>Want to try a transaction?</strong><p id="try-transaction-copy">Shop and bounty actions need an EVM wallet on X Layer testnet; get <a href="https://web3.okx.com/xlayer/faucet/xlayerfaucet" target="_blank" rel="noreferrer">test OKB</a>. Vault actions use X Layer mainnet. Agent-signed actions require the local service.</p></div></div>
+      <div class="try-guide"><div><strong>Want to look around?</strong><p id="try-look-copy">Open the <a href="#ledger">ledger</a> and <a href="#proof">public receipts</a> without connecting a wallet.</p></div><div><strong>Want to try a transaction?</strong><p id="try-transaction-copy"><a href="#try-vault">Try a real mainnet vault payment</a> without a wallet. Shop and bounty actions need an EVM wallet on X Layer testnet; get <a href="https://web3.okx.com/xlayer/faucet/xlayerfaucet" target="_blank" rel="noreferrer">test OKB</a>.</p></div></div>
 
       <section class="tapeout-guide" aria-labelledby="tapeout-title"><div><div class="eyebrow">THE SPENDING GATE</div><h2 id="tapeout-title">What does the circuit decide?</h2><p>When the agent requests a vault payment, the vault turns its own rules into six yes-or-no facts: who the payee is, whether the amount fits the payee's cap, whether the 24-hour budget has room, and whether spending is active. The seven-gate circuit returns allow or deny. The vault checks the rule again before releasing money.</p><p class="tapeout-disclaimer" id="tapeout-disclaimer">The vault calls the <a href="https://www.okx.com/web3/explorer/xlayer/address/0xc29d42b1fc443491ab4f8c7006c8552ac767b2a8" target="_blank" rel="noreferrer">official TapeOut processor ↗</a> (0xc29d…b2a8), circuit #5, on X Layer mainnet on every payment.</p></div><div class="decision-cards"><div><b>Allowed</b><span>Trusted payee · under cap · budget left · vault active</span></div><div><b>Denied</b><span>Blocked payee, too much money, exhausted budget, or paused vault</span></div></div></section>
 
@@ -96,16 +98,20 @@
           </div>
         </div>
         <div class="panel simulator-panel">
-          <div class="panel-heading"><span>CIRCUIT INSPECTOR</span><span class="mono dim">LOCAL SIMULATION</span></div>
-          <div class="sim-intro">See exactly which facts reach the circuit. Its output is computed from the published seven-gate netlist.</div>
+          <div class="panel-heading"><span>CIRCUIT INSPECTOR</span><span class="mono dim">LIVE · TAPEOUT CIRCUIT #5</span></div>
+          <div class="sim-intro">Change any fact to ask the official TapeOut processor on X Layer mainnet. The published seven-gate netlist provides a local cross-check.</div>
           <div class="sim-controls"><label>Payee tier<select id="sim-tier"><option value="0">Blocked</option><option value="1">Reviewed</option><option value="2" selected>Trusted</option></select></label><label>Payment amount<input id="sim-amount" type="number" min="0" step="0.0001" value="0.0008" /></label></div>
           <div class="sim-controls"><label>Trusted cap<input id="sim-trusted" type="number" min="0" step="0.0001" value="0.001" /></label><label>Reviewed cap<input id="sim-reviewed" type="number" min="0" step="0.0001" value="0.0005" /></label></div>
           <div class="sim-controls"><label>24h budget left<input id="sim-budget" type="number" min="0" step="0.0001" value="0.002" /></label><label>Vault state<select id="sim-active"><option value="1">Active</option><option value="0">Paused</option></select></label></div>
           <div class="bits" id="sim-bits"></div>
           <div class="verdict" id="sim-verdict"><span>CIRCUIT OUTPUT</span><strong>ALLOW</strong><small>0x01</small></div>
+          <div class="live-circuit" id="live-circuit" aria-live="polite">Asking circuit #5 on X Layer mainnet…</div>
+          <div class="sim-crosscheck" id="sim-crosscheck">Local netlist cross-check: ALLOW</div>
           <p class="sim-note" id="sim-note">0.0008 OKB fits the trusted cap; 0.0015 OKB is denied. The live vault also mirrors the safety rule in Solidity.</p>
         </div>
       </section>
+
+      <section class="try-vault panel" id="try-vault"><div class="panel-heading"><span>MAINNET PAYMENT CHALLENGE</span><span class="mono"><span class="live-dot"></span>LIVE · CHAIN 196</span></div><div class="try-vault-grid"><div><h2>Try to break the vault.</h2><p>The agent has a real key. The official TapeOut circuit and the vault decide whether it can pay. Denied attempts revert on chain.</p><p class="try-hint">The 24h budget is 0.002 OKB, so later attempts may also be denied by budget.</p></div><div><label class="field-label" for="try-payee">PAYEE</label><select id="try-payee"><option value="trusted">Trusted payee · 0x42e0…95EB</option><option value="unknown">Unknown address · 0x…dEaD</option></select><label class="field-label" for="try-amount">AMOUNT · OKB</label><input id="try-amount" inputmode="decimal" value="0.0001" /><div class="try-presets"><button type="button" data-try-amount="0.0001">0.0001 · fits</button><button type="button" data-try-amount="0.0015">0.0015 · over trusted cap</button></div><button id="try-submit" class="button button-primary">Ask the agent to pay ↗</button><div id="try-result" class="feedback" aria-live="polite">No wallet needed. Choose a payee and amount to test the live vault.</div></div></div></section>
 
       <section class="action-grid">
         <div class="panel action-panel"><div class="panel-heading"><span>02 / PREVIEW & PAY</span><span>AGENT FLOW</span></div><h3>Ask before moving money.</h3><p id="preview-copy">Preview a request on the live circuit. Agent payments require the local agent service.</p><label class="field-label" for="payee">PAYEE ADDRESS</label><input id="payee" placeholder="0x…" spellcheck="false" /><label class="field-label" for="pay-amount">AMOUNT</label><input id="pay-amount" inputmode="decimal" value="0.0008" /><div class="action-row"><button id="preview" class="button button-outline">Preview request</button><button id="pay" class="button button-primary">Agent pays ↗</button></div><div id="preview-result" class="feedback">Enter a payee and amount to check the policy.</div></div>

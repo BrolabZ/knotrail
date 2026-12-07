@@ -2,7 +2,7 @@
 
 **Mainnet:** circuit #5 on official TapeOut processor `0xc29d42b1fc443491ab4f8c7006c8552ac767b2a8` and vault `0x5E920366b900d268523ff493Bc978d7Bc309081d` on X Layer mainnet; see [`deployments/xlayer-mainnet.json`](deployments/xlayer-mainnet.json). **Testnet rehearsal and feature-parity status:** [`TESTNET.md`](TESTNET.md), which uses our TapeOut-format reference adapter.
 
-Knotrail runs agent spending, an address-check shop and community bounties on X Layer testnet. This directory contains a seven-NAND TapeOut-format policy circuit, an EVM vault, escrow shop, bounty board, council DAO, agent service, tests and wallet console. The shop, board and DAO are live on testnet. The circuit was taped out on X Layer mainnet with the steps below (2026-12-07), and the mainnet vault uses it.
+Knotrail runs its official TapeOut policy vault on X Layer mainnet; the address-check shop, bounty board, DAO and reference-adapter vault run on testnet. This directory contains a seven-NAND TapeOut-format policy circuit, an EVM vault, escrow shop, bounty board, council DAO, agent service, tests and wallet console. The circuit was taped out on X Layer mainnet with the steps below (2026-12-07), and the mainnet vault uses it.
 
 ## Product
 

@@ -1,89 +1,108 @@
-# Knotrail
+# Knotrail — agents move, rules hold.
 
-**Agents move. Rules hold.** Knotrail is an agent spending demo on **X Layer**: the TapeOut policy vault runs on **mainnet (chain 196)**, and the shop, bounty board and DAO run on **testnet (chain 1952)**. A policy vault limits payments; an address-check shop holds buyer funds until delivery; and a community bounty board pays reporters according to earned trust. A local agent handles quotes, reports and evidence review, while contracts decide when money may move.
+An agent spending vault whose every payment is approved by a TapeOut NAND circuit on X Layer mainnet, plus two agent-run businesses: an address-check shop and a community bounty board.
 
-> **Status:** The seven-NAND policy circuit is taped out on the **official TapeOut processor** [`0xc29d…b2a8`](https://www.okx.com/web3/explorer/xlayer/address/0xc29d42b1fc443491ab4f8c7006c8552ac767b2a8) as **circuit #5** on X Layer mainnet, and the [policy vault `0x5E920366b900d268523ff493Bc978d7Bc309081d`](https://www.okx.com/web3/explorer/xlayer/address/0x5E920366b900d268523ff493Bc978d7Bc309081d) calls it on every payment. Shop, bounty and DAO contracts are on testnet; their testnet vault uses a reference evaluator. This is a demo with tiny limits, not an audited treasury product.
+[Live app](https://knotrail-xlayer.vercel.app/) · [Try it in 60 seconds](#try-it-in-60-seconds) · Demo video `[VIDEO_URL]` · [Source](https://github.com/BrolabZ/knotrail) · [Submission notes](xlayer/SUBMISSION.md)
 
-Public app: **https://knotrail-xlayer.vercel.app/** (on-chain reads and wallet actions; the agent service runs locally). Local app: [Home](http://127.0.0.1:4173/) · [How it works](http://127.0.0.1:4173/#how-it-works) · [The shop](http://127.0.0.1:4173/#shop) · [Its ledger](http://127.0.0.1:4173/#ledger) · [Bounties](http://127.0.0.1:4173/#bounties) · [The Range](http://127.0.0.1:4173/#range) · [Proof](http://127.0.0.1:4173/#proof) · [Threat model](http://127.0.0.1:4173/#threat-model). Start the UI below before opening these local links.
+## Live on X Layer mainnet
 
-## Try the local app
+The vault uses the **official TapeOut processor** on X Layer mainnet (chain 196). These are public on-chain records:
 
-Requires Node.js 22+ and Foundry (`cast`). From the repository root, run the agent and UI in separate terminals:
-
-```sh
-cd xlayer/agent
-npm ci
-npm start
-```
-
-```sh
-cd xlayer/web
-npm ci
-npm run dev:testnet
-```
-
-Open **[http://127.0.0.1:4173/](http://127.0.0.1:4173/)**. The agent API listens on `127.0.0.1:8787`. Public contract state loads without a wallet; transactions require an injected EVM wallet connected to X Layer testnet.
-
-The agent signs transactions with a Foundry keystore under the Git-ignored `xlayer/.local/agent/` directory. A fresh checkout does **not** include that keystore: public reads work, but quotes, delivery, refunds and bounty review cannot submit transactions until you supply an agent wallet authorized by your contracts. To reproduce the full demo, create testnet-only owner, agent and council wallets, fund them with [test OKB](https://web3.okx.com/xlayer/faucet/xlayerfaucet), and follow the [testnet deployment notes](xlayer/TESTNET.md#live-deployment). Never use demo keys on mainnet or commit passwords and private keys.
-
-## What you can do
-
-| Flow | On-chain rule |
+| Proof | X Layer explorer |
 |---|---|
-| **Address-check shop** | The agent quotes a price at or above the floor. The buyer signs the request and pays the quote. Funds stay in escrow until the agent delivers a report or the buyer reclaims an expired order. Delivery splits revenue **70% operator / 20% bounty board / 10% retained**. Refunds return only to the original payer. |
-| **Community bounties** | Council members post rewards backed by board funds. A reporter claims one bounty at a time and submits evidence. The agent's fixed rules can request a payout; earned points determine automatic payment, one council approval, or a DAO vote. Council members cannot approve their own payout or a bounty they posted. |
-| **Policy vault** | An agent requests a payment to a payee and amount. Payee tier, per-payment caps, remaining 24-hour budget and pause state become six circuit inputs. The vault also checks the rule in Solidity before transferring the fixed asset. Tightening and pausing are immediate; loosening waits 24 hours. |
-| **Range and ledger** | The local Range sends below-floor quote attempts to the live shop, which emits `QuoteDenied`. The console reads recent order and bounty states from chain. Delivered report files live in the local agent and are anchored by a hash in the shop contract. |
+| TapeOut factory | [0x1f09DAeFA827f02CBb40967cc91b259763760761](https://www.okx.com/web3/explorer/xlayer/address/0x1f09DAeFA827f02CBb40967cc91b259763760761) |
+| TapeOut processor | [0xc29d42b1fc443491ab4f8c7006c8552ac767b2a8](https://www.okx.com/web3/explorer/xlayer/address/0xc29d42b1fc443491ab4f8c7006c8552ac767b2a8) |
+| Circuit **#5**, taped out | [Transaction](https://www.okx.com/web3/explorer/xlayer/tx/0x9bd48d70ad98f98c2904c588c7c637a89e7c1a71e60ebe2fa9218eb73c553de8) |
+| Policy vault | [0x5E920366b900d268523ff493Bc978d7Bc309081d](https://www.okx.com/web3/explorer/xlayer/address/0x5E920366b900d268523ff493Bc978d7Bc309081d) · [deployment](https://www.okx.com/web3/explorer/xlayer/tx/0x7bf80e9ff844027f76ba5186368a6b00d947d577e80d029456b8f9e7a79043ad) |
+| Agent payment approved by circuit | [Transaction](https://www.okx.com/web3/explorer/xlayer/tx/0x2f788f6cb1029dcb361d34319458394a385e34cc36e8cdbfd244b2ad658afd1c) |
+| Seven NAND transistors minted | [Transaction](https://www.okx.com/web3/explorer/xlayer/tx/0xf0ac2f928ba0d6601696496ba984193bdebe1ed91bd59472fe81f1c96738bf25) |
 
-The seller works without a model key through deterministic bargaining. To enable OpenAI-compatible replies and a model veto during bounty review, set `MODEL_BASE_URL`, `MODEL_API_KEY` and `MODEL_NAME` in the agent's local environment. Fixed rules and contract limits remain authoritative.
+The two businesses and their DAO are live on **X Layer testnet (chain 1952)**:
 
-## Live X Layer testnet contracts
-
-| Contract | Address |
+| Testnet contract | Explorer |
 |---|---|
-| Policy vault | [`0xd8bebcD52e46C5d7aDc14be96A548d51c8BC68c4`](https://www.okx.com/web3/explorer/xlayer-test/address/0xd8bebcD52e46C5d7aDc14be96A548d51c8BC68c4) |
-| Address-check shop | [`0x009284a905d0691E568282999c36C291C43B72Ad`](https://www.okx.com/web3/explorer/xlayer-test/address/0x009284a905d0691E568282999c36C291C43B72Ad) |
-| Bounty board | [`0x0b940456b6DA8857F1E128878831b329216d679d`](https://www.okx.com/web3/explorer/xlayer-test/address/0x0b940456b6DA8857F1E128878831b329216d679d) |
-| Council DAO | [`0xc8bc289e7A2614C13f8b3b702B814c6F4b422731`](https://www.okx.com/web3/explorer/xlayer-test/address/0xc8bc289e7A2614C13f8b3b702B814c6F4b422731) |
-| Reference circuit processor | [`0x209C9869D9510AE8FF00F1e4bE96235Fd43926fc`](https://www.okx.com/web3/explorer/xlayer-test/address/0x209C9869D9510AE8FF00F1e4bE96235Fd43926fc) |
+| Address-check shop | [0x009284a905d0691E568282999c36C291C43B72Ad](https://www.okx.com/web3/explorer/xlayer-test/address/0x009284a905d0691E568282999c36C291C43B72Ad) |
+| Bounty board | [0x0b940456b6DA8857F1E128878831b329216d679d](https://www.okx.com/web3/explorer/xlayer-test/address/0x0b940456b6DA8857F1E128878831b329216d679d) |
+| Council DAO | [0xc8bc289e7A2614C13f8b3b702B814c6F4b422731](https://www.okx.com/web3/explorer/xlayer-test/address/0xc8bc289e7A2614C13f8b3b702B814c6F4b422731) |
 
-The full address and transaction record is in [`xlayer/deployments/xlayer-testnet.json`](xlayer/deployments/xlayer-testnet.json). A [shop quote, escrow payment, delivery and refund](xlayer/TESTNET.md#live-deployment), a [council bounty payout](xlayer/TESTNET.md#live-deployment), and a [Range denial](xlayer/TESTNET.md#live-deployment) have been exercised on testnet.
+The testnet vault uses a **reference evaluator**, not the official TapeOut processor. See the [mainnet](xlayer/deployments/xlayer-mainnet.json) and [testnet](xlayer/deployments/xlayer-testnet.json) deployment records.
 
-## How the payment boundary works
+## Try it in 60 seconds
+
+1. Open the [app](https://knotrail-xlayer.vercel.app/). The Policy console reads live mainnet vault state; public reads need no wallet.
+2. In the circuit inspector, flip the six facts. The answer comes live from TapeOut circuit #5 on mainnet.
+3. **Try to break the vault** in the live mainnet demo: ask the agent to pay **0.0001 OKB** to the trusted payee (paid on chain if budget remains), then try **0.0015 OKB** or an unknown address (the circuit denies; `spend` reverts on chain). **Small daily budget; rate-limited.**
+4. Open the app's [Proof section](https://knotrail-xlayer.vercel.app/#proof) and the explorer transactions above.
+
+## How TapeOut is used
+
+The agent supplies only a payee and amount. The vault fixes the asset, derives six policy facts from its own storage, calls the official processor's `eval(5, flags)` for each `spend`, checks the result again in Solidity, then pays or reverts with `PolicyDenied`.
 
 ```mermaid
 flowchart LR
-    A[Agent request] --> V[Policy vault]
-    V --> C[Seven-NAND evaluator]
-    C --> V
-    V --> S[Solidity safety check]
-    S -->|allowed| P[Fixed-asset payment]
-    S -->|denied| D[No transfer]
-    B[Buyer payment] --> E[Shop escrow]
-    E -->|delivery| R[Operator + bounty board + retained share]
-    E -->|delivery expires| F[Buyer reclaim]
+    A[Agent] -->|"spend(payee, amount)"| V[Policy vault]
+    V -->|derive six facts from storage| F[Flags]
+    F -->|"eval(5, flags)"| T[Official TapeOut processor]
+    T -->|circuit result| M[Solidity mirror re-checks]
+    M -->|allowed| P[Pay fixed asset]
+    M -->|denied| D[Revert PolicyDenied]
 ```
 
-The vault constructs the circuit input from its own state. The agent supplies only a payee and amount; it cannot choose arbitrary calldata or a different asset for that vault. The seven-gate netlist and all 64 possible inputs are checked by [`policy_circuit.py`](xlayer/script/policy_circuit.py). The board's owner is a two-of-three EVM DAO, and its contract enforces council conflicts and earned-trust tiers.
+The six input bits, **least significant bit first**, are `trusted`, `reviewed`, `underTrustedCap`, `underReviewedCap`, `withinBudget`, `active`. The circuit computes:
 
-## Verify and build
+```text
+active ∧ withinBudget ∧ ((trusted ∧ underTrustedCap) ∨ (reviewed ∧ underReviewedCap))
+```
 
-Requires Foundry, Python 3 and Node.js 22+.
+The seven-NAND netlist is [exhaustively checked over all 64 inputs](xlayer/script/policy_circuit.py). The processor and its beacon are upgradeable: an upgrade can halt spending, but because the vault re-checks the same rule in Solidity, it can never approve a payment the policy forbids. The owner can block a payee, pause, or tighten limits immediately; adding a payee, raising limits, or resuming waits **24 hours**.
+
+## The two businesses (testnet)
+
+- **Address-check shop:** the local agent signs quotes; buyer payments sit in escrow until delivery or refund. Delivery anchors a report hash and splits revenue **70% operator / 20% bounty board / 10% retained**.
+- **Community bounty board:** reporters earn trust through paid reports. Trust determines automatic, council-approved, or DAO-voted payouts. Council members cannot approve their own payout or a bounty they posted.
+
+## Who pays
+
+The first users are small teams running purchasing, operations, or community reward agents. They currently rely on a human to approve every payment or give an agent wallet broad spending power. The proposed business is a hosted console and agent API charged per active treasury, with an optional usage fee for managed monitoring. **The prototype is not monetized.**
+
+## Built during the event
+
+This project is derived from [Pursestrings](https://github.com/Abdul-Jimoh/pursestrings) by Abdul Jimoh under [Apache-2.0](LICENSE). Its product concepts and policy rules were adapted; the NEAR code was removed and replaced with new X Layer work: the TapeOut NAND circuit and checker, Solidity vault, shop, board and DAO, Foundry tests, local agent, and web console. See [NOTICE.md](NOTICE.md) for attribution.
+
+## Run locally
+
+Requires Foundry and Node.js 22+. From the repository root:
 
 ```sh
-python3 xlayer/script/policy_circuit.py
 forge test --root xlayer
-cd xlayer/web && npm ci && npm run build:testnet
+cd xlayer/agent && npm ci && npm start
 ```
 
-The Foundry suite currently covers vault limits, circuit behavior, escrow and refund invariants, bounty trust, council conflicts and DAO actions. To deploy your own testnet contracts, use [`deploy_testnet.py`](xlayer/script/deploy_testnet.py) for the reference processor and vault, then [`deploy_flows_testnet.py`](xlayer/script/deploy_flows_testnet.py) for the shop, board and DAO. Both scripts refuse an RPC with the wrong chain ID.
+In another terminal:
 
-## Current limits
+```sh
+cd xlayer/web && npm ci && npm run dev:testnet
+```
 
-- Only the policy vault is on mainnet with the official TapeOut processor ([deployment record](xlayer/deployments/xlayer-mainnet.json)). The shop, bounty board and DAO remain on testnet, where the vault uses a reference evaluator.
-- Payments stay on X Layer testnet. There is no cross-chain budget, Chain Signatures route or Intents swap in this build.
-- The agent runs locally with a disposable EOA key; it is not a protocol-limited agent key. The hosted app cannot reach the agent; agent-signed actions and the Range need the local agent.
-- Address checks use X Layer RPC activity, protected-address lookalikes and the on-chain community list. They do not yet include a complete transaction history or explorer scam flag.
-- Report content is stored by the local agent. The chain anchors its hash, but report availability depends on that service.
+Open the Vite URL printed by `dev:testnet`. The local agent listens on `127.0.0.1:8787`. Public reads work from a fresh checkout; agent-signed transactions require your own authorized testnet wallet. See the [testnet guide](xlayer/TESTNET.md).
 
-See the [full testnet feature status](xlayer/TESTNET.md), [technical guide and mainnet path](xlayer/README.md), [submission draft](xlayer/SUBMISSION.md) and [license](LICENSE).
+## Limits (honest)
+
+- The shop, bounty board, and DAO are on **testnet**. Their vault uses a reference evaluator, not official TapeOut.
+- The agent service runs **locally**. The hosted site cannot sign shop quotes or deliveries by itself.
+- Mainnet payment limits are deliberately tiny: **0.001 OKB** per trusted payment and **0.002 OKB** per rolling 24-hour window. The demo is rate-limited.
+- This is an **unaudited prototype**. The owner can withdraw the vault's entire balance.
+
+## Repo map
+
+```text
+xlayer/
+├── src/           Solidity contracts
+├── test/          Foundry tests
+├── script/        Circuit checker and deployment scripts
+├── agent/         Local agent service
+├── web/           Vite console
+├── deployments/   Public chain records
+├── SUBMISSION.md  Judge notes
+└── TESTNET.md     Testnet status and demo evidence
+```

@@ -23,6 +23,12 @@ const abi = parseAbi([
 const tokenAbi = parseAbi(['function decimals() view returns (uint8)', 'function symbol() view returns (string)', 'function approve(address,uint256) returns (bool)']);
 const paidEvent = parseAbiItem('event Paid(address indexed agent,address indexed payee,uint256 amount,uint8 tier,uint8 policyFlags)');
 const publicClient = createPublicClient({ chain, transport: http(rpcUrl) });
+const tapeoutAddress = '0xc29d42b1fc443491ab4f8c7006c8552ac767b2a8';
+const mainnetClient = createPublicClient({ chain: { id: 196, name: 'X Layer', nativeCurrency: { name: 'OKB', symbol: 'OKB', decimals: 18 }, rpcUrls: { default: { http: ['https://rpc.xlayer.tech'] } } }, transport: http('https://rpc.xlayer.tech', { timeout: 8000 }) });
+const tapeoutAbi = parseAbi(['function eval(uint256 id,bytes inputs) view returns (bytes)']);
+const bitLabels = ['Trusted payee', 'Reviewed payee', 'Under trusted cap', 'Under reviewed cap', 'Within 24h budget', 'Vault active'];
+let simTimer;
+let simRequest = 0;
 let walletClient;
 let account;
 let vault;
@@ -109,7 +115,52 @@ function simulate() {
   $('sim-verdict').className = `verdict ${verdict ? 'allowed' : 'denied'}`;
   $('sim-verdict').querySelector('strong').textContent = verdict ? 'ALLOW' : 'DENY';
   $('sim-verdict').querySelector('small').textContent = verdict ? '0x01' : '0x00';
+  $('sim-crosscheck').textContent = `Local seven-gate netlist cross-check: ${verdict ? '0x01 · ALLOW' : '0x00 · DENY'}`;
+  const request = ++simRequest;
+  clearTimeout(simTimer);
+  $('live-circuit').textContent = `Asking circuit #5 on X Layer mainnet · flags 0x${flags.toString(16).padStart(2, '0')}…`;
+  simTimer = setTimeout(async () => {
+    try {
+      const output = await mainnetClient.readContract({ address: tapeoutAddress, abi: tapeoutAbi, functionName: 'eval', args: [5n, `0x${flags.toString(16).padStart(2, '0')}`] });
+      if (request !== simRequest) return;
+      const allowed = output === '0x01';
+      const el = $('live-circuit');
+      el.replaceChildren();
+      const dot = document.createElement('span'); dot.className = 'live-dot';
+      const label = document.createElement('strong'); label.textContent = `Circuit #5 on X Layer mainnet answered ${output} · ${allowed ? 'ALLOW' : 'DENY'}`;
+      const link = document.createElement('a'); link.href = `https://www.okx.com/web3/explorer/xlayer/address/${tapeoutAddress}`; link.target = '_blank'; link.rel = 'noreferrer'; link.textContent = 'View processor ↗';
+      const byte = document.createElement('small'); byte.textContent = `flags 0x${flags.toString(16).padStart(2, '0')}`;
+      el.append(dot, label, byte, link);
+      el.className = `live-circuit ${allowed ? 'allowed' : 'denied'}`;
+    } catch {
+      if (request === simRequest) { $('live-circuit').textContent = `Mainnet RPC unavailable · flags 0x${flags.toString(16).padStart(2, '0')}. Local result shown below.`; $('live-circuit').className = 'live-circuit unavailable'; }
+    }
+  }, 250);
 }
+function renderTryResult(data) {
+  const el = $('try-result'); el.replaceChildren();
+  const title = document.createElement('strong'); title.textContent = data.status === 'paid' ? 'ALLOWED / PAID' : data.status === 'reverted' ? 'DENIED / REVERTED' : data.allowed ? 'ALLOWED / PENDING' : 'DENIED / PENDING';
+  const detail = document.createElement('p'); detail.textContent = `Circuit ${data.circuitAllows ? 'allow' : 'deny'} · vault mirror ${data.mirrorAllows ? 'allow' : 'deny'} · flags ${data.flagsHex}`;
+  const chips = document.createElement('div'); chips.className = 'try-bit-list';
+  bitLabels.forEach((label, i) => { const chip = document.createElement('span'); const on = (data.flags & (1 << i)) !== 0; chip.className = on ? 'try-bit on' : 'try-bit off'; chip.textContent = `${i}: ${label} ${on ? '1' : '0'}`; chips.append(chip); });
+  el.append(title, detail, chips);
+  if (data.explorer) { const link = document.createElement('a'); link.href = data.explorer; link.target = '_blank'; link.rel = 'noreferrer'; link.textContent = 'View transaction on OKX Explorer ↗'; el.append(link); }
+  el.className = `feedback ${data.status === 'paid' ? 'success' : 'error'}`;
+}
+document.querySelectorAll('[data-try-amount]').forEach((button) => button.addEventListener('click', () => { $('try-amount').value = button.dataset.tryAmount; }));
+$('try-submit').addEventListener('click', async () => {
+  const button = $('try-submit'); const result = $('try-result');
+  button.disabled = true; result.className = 'feedback'; result.textContent = 'Simulating via circuit #5… then broadcasting a mainnet transaction…';
+  try {
+    const response = await fetch('/api/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ payee: $('try-payee').value, amount: $('try-amount').value.trim() }) });
+    if (response.status === 404) throw new Error('Live demo runs on the hosted site.');
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'The payment request could not be completed.');
+    renderTryResult(data);
+    loadVault();
+  } catch (error) { result.textContent = error.message || 'The payment request could not be completed.'; result.className = 'feedback error'; }
+  finally { button.disabled = false; }
+});
 async function preview() {
   if (!vault) throw new Error('A deployed vault is needed for a live preview.');
   const payee = $('payee').value.trim(); if (!isAddress(payee)) throw new Error('Enter a valid payee address.');
@@ -167,14 +218,14 @@ if (testnet) {
   $('processor-row-label').textContent = 'TapeOut-format reference circuit';
   $('network-note').hidden = false;
   $('deployment-copy').textContent = 'On X Layer testnet, deploy TestnetTapeFactory, then deploy TapePolicyVault with its processor and circuit ID 1. This reference adapter evaluates the exact seven-NAND TapeOut-format netlist, but it is not an official TapeOut processor or a hackathon-eligible TapeOut deployment. See xlayer/TESTNET.md for commands.';
-  $('status-intro').textContent = 'The contracts are on X Layer testnet. The app and agent run locally; a wallet is needed only to sign actions.';
+  $('status-intro').textContent = 'The shop, board, DAO and their reference evaluator are on X Layer testnet. The circuit inspector separately asks the official TapeOut circuit #5 on mainnet, and the payment challenge uses the mainnet vault.';
   $('status-vault-title').textContent = 'Works on testnet';
   $('status-vault-copy').textContent = 'Shop quotes, held payments, delivery, refunds, bounty claims and payouts, DAO actions, and vault payments.';
   $('status-agent-title').textContent = 'Works in the local demo';
   $('status-agent-copy').textContent = 'Address reports, agent review, Range prompts and the circuit inspector need this local app or agent service.';
   $('status-limits-title').textContent = 'Not in this build';
   $('status-limits-copy').textContent = 'Official TapeOut tapeout on X Layer, public hosting, cross-chain payments and a full transaction-history risk screener.';
-  $('tapeout-disclaimer').textContent = 'This testnet uses a reference evaluator with TapeOut-format inputs. The official TapeOut circuit has been rehearsed on a fork, but is not deployed for this app.';
+  $('tapeout-disclaimer').textContent = 'The testnet vault uses a reference evaluator with TapeOut-format inputs. This inspector separately queries the official TapeOut processor on X Layer mainnet; the two vaults are distinct.';
   $('trust-heading').textContent = 'TESTNET DEMO';
   $('trust-owner').textContent = 'The owner can withdraw the vault balance. The local agent uses an ordinary testnet wallet, so protect that key.';
   $('trust-processor').textContent = 'The Range is local; the processor is a TapeOut-format reference implementation, not an official TapeOut circuit.';

@@ -12,3 +12,4 @@ __pycache__/
 xlayer/out/
 xlayer/cache/
 xlayer/.local/
+xlayer/web/.vercel/

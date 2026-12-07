@@ -17,7 +17,7 @@ The first users are small teams running purchasing, operations or community rewa
 - **Policy vault (X Layer mainnet):** `0x5E920366b900d268523ff493Bc978d7Bc309081d` ([agent payment approved by the circuit](https://www.okx.com/web3/explorer/xlayer/tx/0x2f788f6cb1029dcb361d34319458394a385e34cc36e8cdbfd244b2ad658afd1c))
 - **Testnet shop / bounty board / DAO (chain 1952):** `0x009284a905d0691E568282999c36C291C43B72Ad` / `0x0b940456b6DA8857F1E128878831b329216d679d` / `0xc8bc289e7A2614C13f8b3b702B814c6F4b422731`
 - **App link:** https://knotrail-xlayer.vercel.app/ (vault on mainnet; shop and bounties read from testnet; the agent service runs locally)
-- **Source code:** `[TODO: public URL for this fork and branch]`
+- **Source code:** https://github.com/BrolabZ/knotrail (branch `build-x-tapeout`)
 - **Demo video:** `[TODO: public URL, target under 3 minutes]`
 
 The circuit is a newly written seven-NAND netlist with six inputs and one output. Its output is `active AND withinBudget AND ((trusted AND underTrustedCap) OR (reviewed AND underReviewedCap))`. The vault invokes the TapeOut processor's `eval` method on each payment request. It verifies the registered processor, dimensions, exact netlist hash and two evaluation vectors at deployment. The web console reads live X Layer state, shop orders and bounty decisions, and can send buyer, council, DAO, owner or agent transactions with an injected wallet. On mainnet the vault is bound to the official TapeOut processor and circuit #5; every `preview` and `spend` calls its `eval`. Mainnet limits are deliberately tiny (0.001 OKB trusted cap, 0.002 OKB per day). The testnet build of the same vault uses a reference adapter and is only for rehearsing the shop and bounty flows.

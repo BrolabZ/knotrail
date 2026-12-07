@@ -1,5 +1,6 @@
 import { createPublicClient, createWalletClient, custom, formatUnits, http, isAddress, parseAbi, parseAbiItem, parseUnits } from 'viem';
 import './style.css';
+import './motion.css';
 
 const $ = (id) => document.getElementById(id);
 const vaultAddress = import.meta.env.VITE_VAULT_ADDRESS?.trim();
@@ -160,6 +161,7 @@ action('schedule-unpause', async () => { await write('scheduleUnpause'); return 
 action('unpause', async () => { await write('unpause'); return 'Vault active.'; }, 'owner-result');
 
 if (testnet) {
+  $('hero-proof-copy').textContent = 'TapeOut-format reference circuit on X Layer testnet';
   $('chain-label').textContent = 'X LAYER TESTNET · 1952';
   $('processor-heading').textContent = 'REFERENCE PROCESSOR';
   $('processor-row-label').textContent = 'TapeOut-format reference circuit';
